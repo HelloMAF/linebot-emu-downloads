@@ -8,11 +8,11 @@
 
 | เส้นทาง | ต้องมี | ใช้เวลา |
 |---|---|---|
-| **A. LINE Official Account + AI บนคลาวด์** (แนะนำให้เริ่ม) | Windows, บัญชี LINE Developers, OpenAI key **หรือ** ล็อกอิน ChatGPT/Codex | ประมาณ 30 นาที |
-| **B. LINE Official Account + AI ในเครื่อง** | เหมือน A แต่ใช้ Ollama แทน AI บนคลาวด์ ต้องใช้เครื่องแรงพอ (RAM ว่าง 8 GB ขึ้นไป มี GPU จะดี) | ประมาณ 1 ชั่วโมง |
+| **A. LINE Official Account + qwen** (ในเครื่อง ฟรี) | Windows, บัญชี LINE Developers, **Ollama** พร้อมโมเดล `qwen3:8b` ต้องใช้เครื่องแรงพอ (RAM ว่าง 8 GB ขึ้นไป มี GPU จะดี) | ประมาณ 1 ชั่วโมง |
+| **B. LINE Official Account + ล็อกอิน ChatGPT** (Codex) | Windows, บัญชี LINE Developers, แพ็กเกจ ChatGPT ที่รวม Codex, Node.js | ประมาณ 30 นาที |
 | **C. LINE ส่วนตัว** | Android emulator ที่มี LINE และบัญชี LINE สำรอง **ผิดเงื่อนไขของ LINE บัญชีอาจถูกแบน** | ครึ่งวัน, 2.5 GB |
 
-รันเส้นทาง A/B พร้อม C ได้ ทั้งสองใช้สมอง AI และ Q&A ชุดเดียวกัน
+สมอง AI เป็นการตั้งค่า ไม่ใช่เส้นทาง A กับ B ต่างกันแค่แท็บ **สมอง AI** และสลับระหว่าง **qwen** กับ **ล็อกอิน ChatGPT** ได้ทุกเมื่อ เส้นทาง C รันพร้อม A หรือ B ได้ ทั้งหมดใช้สมอง AI และ Q&A ชุดเดียวกัน
 
 ## 1. รายการที่อาจต้องโหลดทั้งหมด
 
@@ -21,10 +21,10 @@ Windows 10 หรือ 11 แบบ 64 บิต โหลดเฉพาะท
 | อะไร | ใช้ทำอะไร | ใช้กับเส้นทาง | โหลดที่ไหน |
 |---|---|---|---|
 | **ไฟล์ exe ของ linebot-emu-personal** | ตัวโปรแกรม | ทุกเส้นทาง | [Releases](../../releases/latest) |
-| **OpenAI API key** | AI บนคลาวด์ (จ่ายตามใช้) | A | https://platform.openai.com/api-keys |
-| **Node.js LTS** + **Codex CLI** | ใช้แพ็กเกจ ChatGPT ของคุณเป็น AI | A (ทางเลือก) | https://nodejs.org แล้ว `npm install -g @openai/codex` |
-| **Ollama** | AI ในเครื่อง ฟรี | B | https://ollama.com/download |
+| **Ollama** (รัน **qwen**) | AI ในเครื่อง ฟรี | A | https://ollama.com/download |
+| **Node.js LTS** + **Codex CLI** | ใช้แพ็กเกจ ChatGPT ของคุณเป็น AI | B | https://nodejs.org แล้ว `npm install -g @openai/codex` |
 | **cloudflared** | ที่อยู่สาธารณะฟรีให้ LINE เรียก webhook | A, B | https://github.com/cloudflare/cloudflared/releases/latest (`cloudflared-windows-amd64.msi`) |
+| OpenAI API key (ไม่บังคับ) | AI บนคลาวด์จ่ายตามใช้ ใช้เมื่อชอบกว่า A และ B | ไม่บังคับ | https://platform.openai.com/api-keys |
 | **Android command-line tools** | สร้าง emulator | C | https://developer.android.com/studio#command-line-tools-only (zip ของ Windows) |
 | **JDK 17** (Temurin แบบ zip) | เครื่องมือ Android ต้องใช้ | C | https://adoptium.net/temurin/releases/?version=17 (Windows, x64, JDK, .zip) |
 | **ADBKeyboard.apk** | พิมพ์ภาษาไทยและจีนลงใน LINE | C | https://github.com/senzhk/ADBKeyBoard/releases |
@@ -54,13 +54,30 @@ Windows 10 หรือ 11 แบบ 64 บิต โหลดเฉพาะท
 | **ทดลองถาม** | ลองถามแบบลูกค้า ดูคำตอบ แล้วสอนบอท |
 | **บันทึก** | ทุกอย่างที่บอททำ |
 
-## 4. ตั้งค่าสมอง AI (เลือกอย่างเดียว)
+## 4. ตั้งค่าสมอง AI (qwen หรือ ล็อกอิน ChatGPT)
 
-### 4a. OpenAI API key (คลาวด์ ง่ายที่สุด)
+เลือกอย่างใดอย่างหนึ่งที่ **สมอง AI > Provider** สลับภายหลังได้โดยไม่เสียอะไร
 
-1. ล็อกอินที่ https://platform.openai.com เปิด **Billing** แล้วเติมเครดิตสักไม่กี่ดอลลาร์ (แพ็กเกจ ChatGPT ไม่รวมเครดิต API)
-2. เปิด https://platform.openai.com/api-keys กด **Create new secret key** แล้วคัดลอกทันที มันแสดงครั้งเดียว
-3. ในแอป: **สมอง AI** เลือก Provider **OpenAI - GPT (API key)** วาง key ใช้โมเดลเริ่มต้น `gpt-4.1-mini` (ถูกและพอใช้) แล้ว **บันทึก**
+| | **qwen** (Ollama) | **ล็อกอิน ChatGPT** (Codex) |
+|---|---|---|
+| ค่าใช้จ่าย | ฟรี | นับรวมในโควตาแพ็กเกจ ChatGPT ของคุณ |
+| ต้องมี | เครื่องแรง โหลดประมาณ 5 GB | Node.js, Codex CLI, แพ็กเกจที่รวม Codex |
+| ความเร็ว | ขึ้นกับเครื่องคุณ ไม่มี GPU จะช้า | ขึ้นกับบริการ |
+| ความเป็นส่วนตัว | ข้อความอยู่ในเครื่องนี้ | ข้อความถูกส่งไป OpenAI |
+
+บน LINE OA คำตอบฟรีต้องส่งภายในประมาณ 1 นาที ถ้าสมอง AI ช้ากว่านั้น ให้เปิด **ส่งคำตอบที่ช้าเป็น push** (หัวข้อ 7)
+
+### 4a. qwen ด้วย Ollama (ในเครื่อง ฟรี)
+
+1. ติดตั้งจาก https://ollama.com/download (รัน `OllamaSetup.exe`) Ollama จะเริ่มเองที่ถาดระบบ
+2. เปิด **Windows PowerShell** แล้วโหลดโมเดล (ประมาณ 5 GB):
+   ```
+   ollama pull qwen3:8b
+   ```
+3. ลองว่าใช้ได้: `ollama run qwen3:8b "สวัสดี"` แล้วพิมพ์ `/bye` เพื่อออก
+4. ในแอป: **สมอง AI** เลือก Provider **Local - Ollama (Qwen)** ปกติ Ollama รอที่ `http://127.0.0.1:11434` ให้ใส่ค่านี้ในช่อง **Ollama URL** เพราะช่องอาจแสดงค่าเริ่มต้นอื่น โมเดล: `qwen3:8b` แล้ว **บันทึก**
+
+เครื่องที่เล็กกว่าใช้ qwen ตัวเล็กได้ (เช่น `qwen3:4b`) โหลดด้วยวิธีเดียวกันแล้วพิมพ์ชื่อในช่องโมเดล
 
 ### 4b. ล็อกอิน ChatGPT ผ่าน Codex CLI (ใช้แพ็กเกจ ChatGPT ไม่ต้องมี API key)
 
@@ -71,13 +88,18 @@ Windows 10 หรือ 11 แบบ 64 บิต โหลดเฉพาะท
    codex login
    ```
    เลือก **Sign in with ChatGPT** แล้วทำให้เสร็จในเบราว์เซอร์ แพ็กเกจของคุณต้องรวม Codex
-3. ในแอป: **สมอง AI** เลือก Provider **ล็อกอิน ChatGPT (Codex CLI)** มันจะบอกว่าเจอ `codex` หรือไม่ และล็อกอินแล้วหรือยัง แอปไม่อ่าน token ของคุณ ทุกครั้งที่รันถูกล็อกไว้ (โฟลเดอร์ว่าง, อ่านอย่างเดียว, ปิด tools)
+3. ในแอป: **สมอง AI** เลือก Provider **ล็อกอิน ChatGPT (Codex CLI)** มันจะบอกว่าเจอ `codex` หรือไม่ และล็อกอินแล้วหรือยัง ถ้าบอกว่าไม่เจอ ให้ปิดแล้วเปิดแอปใหม่ หรือพิมพ์พาธเต็มในช่อง **ที่อยู่ Codex CLI**
+4. **บันทึก** แล้วลองในหน้า ทดลองถาม
 
-### 4c. Ollama (ในเครื่อง ฟรี)
+แอปไม่อ่าน token ของคุณ Codex เป็น agent สำหรับเขียนโค้ด จึงล็อกการทำงานทุกครั้ง: โฟลเดอร์ว่าง อ่านอย่างเดียว ปิด tools และบล็อกคำตอบที่หน้าตาเหมือนพาธหรือความลับ ข้อความลูกค้าเชื่อถือไม่ได้ จึงควรดูบันทึกเป็นระยะ บน LINE OA คนที่ไม่รู้จักจะเข้าถึงสมองนี้ได้ก็ต่อเมื่อคุณเปิด **ใช้ล็อกอิน ChatGPT กับทุกคน** ถ้าไม่เปิด จะเฉพาะรายชื่อที่คุณอนุญาต
 
-1. ติดตั้งจาก https://ollama.com/download (รัน `OllamaSetup.exe`)
-2. ใน PowerShell: `ollama pull qwen3:8b` (ประมาณ 5 GB) ถ้าไม่มี GPU จะช้า
-3. ในแอป: **สมอง AI** เลือก Provider **Local - Ollama (Qwen)** ปกติ Ollama รอที่ `http://127.0.0.1:11434` ให้ใส่ค่านี้ในช่อง URL เพราะช่องอาจแสดงค่าเริ่มต้นอื่น โมเดล: `qwen3:8b` แล้ว **บันทึก**
+### 4c. ทางเลือกอื่น: OpenAI API key (ไม่บังคับ จ่ายตามใช้)
+
+ใช้เมื่อชอบกว่าสองแบบข้างบน แพ็กเกจ ChatGPT ไม่รวมเครดิต API
+
+1. ล็อกอินที่ https://platform.openai.com เปิด **Billing** แล้วเติมเครดิตสักไม่กี่ดอลลาร์
+2. เปิด https://platform.openai.com/api-keys กด **Create new secret key** แล้วคัดลอกทันที มันแสดงครั้งเดียว
+3. ในแอป: **สมอง AI** เลือก Provider **OpenAI - GPT (API key)** วาง key ใช้โมเดล `gpt-4.1-mini` แล้ว **บันทึก**
 
 ### 4d. บุคลิกและกฎ (ต้องทำทุกแบบ)
 

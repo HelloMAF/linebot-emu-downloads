@@ -8,11 +8,11 @@
 
 | 路线 | 需要 | 耗时 |
 |---|---|---|
-| **A. LINE 官方账号 + 云端 AI**（建议先从这个开始） | Windows、LINE Developers 账号、OpenAI key **或** ChatGPT/Codex 登录 | 约 30 分钟 |
-| **B. LINE 官方账号 + 本地 AI** | 同 A，但用 Ollama 代替云端 AI。电脑需要够强（空闲内存 8 GB 以上，有 GPU 更好） | 约 1 小时 |
+| **A. LINE 官方账号 + qwen**（本地，免费） | Windows、LINE Developers 账号、**Ollama** 及 `qwen3:8b` 模型。电脑需要够强（空闲内存 8 GB 以上，有 GPU 更好） | 约 1 小时 |
+| **B. LINE 官方账号 + ChatGPT 登录**（Codex） | Windows、LINE Developers 账号、包含 Codex 的 ChatGPT 套餐、Node.js | 约 30 分钟 |
 | **C. 个人 LINE 账号** | 装有 LINE 的 Android 模拟器和一个备用 LINE 账号。**违反 LINE 条款，账号可能被封。** | 半天，2.5 GB |
 
-A/B 路线可与 C 同时运行，它们共用同一个 AI 大脑和同一份问答。
+AI 大脑是一项设置，而不是路线。A 和 B 只是 **AI 大脑**标签页中的选择不同，你可以随时在 **qwen** 和 **ChatGPT 登录**之间切换。C 路线可与 A 或 B 同时运行，它们共用同一个 AI 大脑和同一份问答。
 
 ## 1. 可能需要下载的全部内容
 
@@ -21,10 +21,10 @@ Windows 10 或 11（64 位）。只下载你所选路线需要的。
 | 内容 | 用途 | 用于路线 | 下载地址 |
 |---|---|---|---|
 | **linebot-emu-personal 的 exe** | 本程序 | 全部 | [Releases](../../releases/latest) |
-| **OpenAI API key** | 云端 AI（按用量付费） | A | https://platform.openai.com/api-keys |
-| **Node.js LTS** + **Codex CLI** | 用你的 ChatGPT 套餐当 AI | A（备选） | https://nodejs.org ，然后 `npm install -g @openai/codex` |
-| **Ollama** | 本地 AI，免费 | B | https://ollama.com/download |
+| **Ollama**（运行 **qwen**） | 本地 AI，免费 | A | https://ollama.com/download |
+| **Node.js LTS** + **Codex CLI** | 用你的 ChatGPT 套餐当 AI | B | https://nodejs.org ，然后 `npm install -g @openai/codex` |
 | **cloudflared** | 免费的公网地址，供 LINE 调用 webhook | A、B | https://github.com/cloudflare/cloudflared/releases/latest（`cloudflared-windows-amd64.msi`） |
+| OpenAI API key（可选） | 按用量付费的云端 AI，仅在你更喜欢它时使用 | 可选 | https://platform.openai.com/api-keys |
 | **Android command-line tools** | 创建模拟器 | C | https://developer.android.com/studio#command-line-tools-only（Windows 的 zip） |
 | **JDK 17**（Temurin，zip） | Android 工具需要 | C | https://adoptium.net/temurin/releases/?version=17（Windows、x64、JDK、.zip） |
 | **ADBKeyboard.apk** | 向 LINE 输入泰文和中文 | C | https://github.com/senzhk/ADBKeyBoard/releases |
@@ -54,13 +54,30 @@ Windows 10 或 11（64 位）。只下载你所选路线需要的。
 | **试问** | 以顾客身份提问，查看回复，并教机器人 |
 | **日志** | 机器人做过的所有操作 |
 
-## 4. 设置 AI 大脑（任选其一）
+## 4. 设置 AI 大脑（qwen 或 ChatGPT 登录）
 
-### 4a. OpenAI API key（云端，最简单）
+在 **AI 大脑 > Provider** 中任选其一。之后可随时切换，不会丢失任何内容。
 
-1. 登录 https://platform.openai.com ，打开 **Billing**，充值几美元。（ChatGPT 订阅不含 API 额度。）
-2. 打开 https://platform.openai.com/api-keys ，点击 **Create new secret key**，立刻复制。它只显示一次。
-3. 在面板中：**AI 大脑**，Provider 选 **OpenAI - GPT (API key)**，粘贴 key，使用默认模型 `gpt-4.1-mini`（便宜且够用），点**保存**。
+| | **qwen**（Ollama） | **ChatGPT 登录**（Codex） |
+|---|---|---|
+| 费用 | 免费 | 计入你的 ChatGPT 套餐额度 |
+| 需要 | 性能较强的电脑，下载约 5 GB | Node.js、Codex CLI、包含 Codex 的套餐 |
+| 速度 | 取决于你的电脑，没有 GPU 会很慢 | 取决于服务 |
+| 隐私 | 消息留在本机 | 消息会发送给 OpenAI |
+
+在 LINE OA 上，免费回复必须在约一分钟内发出。如果你的 AI 比这慢，请开启**迟到的回复改用 push 发送**（第 7 节）。
+
+### 4a. 用 Ollama 运行 qwen（本地，免费）
+
+1. 从 https://ollama.com/download 安装（运行 `OllamaSetup.exe`）。Ollama 会自动在系统托盘启动。
+2. 打开 **Windows PowerShell**，下载模型（约 5 GB）：
+   ```
+   ollama pull qwen3:8b
+   ```
+3. 试一下是否可用：`ollama run qwen3:8b "你好"`，然后输入 `/bye` 退出。
+4. 在面板中：**AI 大脑**，Provider 选 **Local - Ollama (Qwen)**。Ollama 通常监听 `http://127.0.0.1:11434`，请把它填到 **Ollama URL** 栏，因为输入框可能显示的是别的默认值。模型：`qwen3:8b`，点**保存**。
+
+配置较低的电脑可以用更小的 qwen（例如 `qwen3:4b`）。下载方式相同，然后在模型栏填入它的名称。
 
 ### 4b. 通过 Codex CLI 使用 ChatGPT 登录（使用你的 ChatGPT 套餐，无需 API key）
 
@@ -71,13 +88,18 @@ Windows 10 或 11（64 位）。只下载你所选路线需要的。
    codex login
    ```
    选择 **Sign in with ChatGPT**，在浏览器中完成。你的套餐必须包含 Codex。
-3. 在面板中：**AI 大脑**，Provider 选 **ChatGPT 登录（Codex CLI）**。它会显示是否找到 `codex` 以及是否已登录。本应用不会读取你的 token。每次运行都受限制（空文件夹、只读、关闭工具）。
+3. 在面板中：**AI 大脑**，Provider 选 **ChatGPT 登录 (Codex CLI)**。它会显示是否找到 `codex` 以及是否已登录。如果提示找不到，请关闭并重新打开本程序，或在 **Codex CLI 路径**中填写完整路径。
+4. 点**保存**，然后到“试问”页面测试。
 
-### 4c. Ollama（本地，免费）
+本应用不会读取你的 token。Codex 是编程 agent，所以每次运行都受限制：空文件夹、只读、关闭工具，看起来像路径或密钥的回复会被拦截。顾客的消息不可信，请定期查看日志。在 LINE OA 上，只有开启 **对所有人使用 ChatGPT 登录**后，陌生人才能用到这个大脑，否则只有你允许的联系人可以。
 
-1. 从 https://ollama.com/download 安装（运行 `OllamaSetup.exe`）。
-2. 在 PowerShell 中运行：`ollama pull qwen3:8b`（约 5 GB）。没有 GPU 会很慢。
-3. 在面板中：**AI 大脑**，Provider 选 **Local - Ollama (Qwen)**。Ollama 通常监听 `http://127.0.0.1:11434`，请把它填到 URL 栏，因为输入框可能显示的是别的默认值。模型：`qwen3:8b`，点**保存**。
+### 4c. 其他：OpenAI API key（可选，按用量付费）
+
+仅在你更喜欢它时使用。ChatGPT 订阅不含 API 额度。
+
+1. 登录 https://platform.openai.com ，打开 **Billing**，充值几美元。
+2. 打开 https://platform.openai.com/api-keys ，点击 **Create new secret key**，立刻复制。它只显示一次。
+3. 在面板中：**AI 大脑**，Provider 选 **OpenAI - GPT (API key)**，粘贴 key，使用模型 `gpt-4.1-mini`，点**保存**。
 
 ### 4d. 人设与规则（所有 AI 都要设置）
 

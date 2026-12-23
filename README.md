@@ -5,7 +5,7 @@ Windows app that answers chats for you. It runs as a single `.exe` with a contro
 - **LINE Official Account** through the official Messaging API.
 - **A personal LINE account** running in an Android emulator.
 
-The brain can be a local Ollama model, an OpenAI API key, or the ChatGPT login of the Codex CLI already on your PC.
+The brain is a local **qwen** model (Ollama) or your **ChatGPT login** through the Codex CLI. An OpenAI API key also works.
 
 ## Manual
 

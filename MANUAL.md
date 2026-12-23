@@ -8,11 +8,11 @@ This manual starts from zero: what to download, where to put it, and what to cli
 
 | Route | You need | Effort |
 |---|---|---|
-| **A. LINE Official Account + cloud AI** (recommended start) | Windows, a LINE Developers account, an OpenAI key **or** a ChatGPT/Codex login | About 30 minutes |
-| **B. LINE Official Account + local AI** | A. but with Ollama instead of the cloud AI. Needs a decent PC (8 GB+ free RAM, GPU helps) | About 1 hour |
+| **A. LINE Official Account + qwen** (local, free) | Windows, a LINE Developers account, **Ollama** with the `qwen3:8b` model. Needs a decent PC (8 GB+ free RAM, a GPU helps) | About 1 hour |
+| **B. LINE Official Account + ChatGPT login** (Codex) | Windows, a LINE Developers account, a ChatGPT plan that includes Codex, Node.js | About 30 minutes |
 | **C. Personal LINE account** | An Android emulator with LINE and a spare LINE account. **Against LINE's terms, your account can be banned.** | Half a day, 2.5 GB |
 
-You can run routes A/B and C at the same time. They share one brain and one Q&A.
+The brain is a setting, not a route. A and B differ only in the **Brain** tab, and you can switch between **qwen** and **ChatGPT login** at any time. Route C can run at the same time as A or B. They share one brain and one Q&A.
 
 ## 1. Everything you may need to download
 
@@ -21,10 +21,10 @@ Windows 10 or 11, 64-bit. Download only what your route needs.
 | What | Why | Needed for | Where |
 |---|---|---|---|
 | **linebot-emu-personal exe** | The app | All | [Releases](../../releases/latest) |
-| **OpenAI API key** | Cloud AI (pay per use) | A | https://platform.openai.com/api-keys |
-| **Node.js LTS** + **Codex CLI** | Use your ChatGPT plan as the AI | A (alternative) | https://nodejs.org , then `npm install -g @openai/codex` |
-| **Ollama** | Local AI, free | B | https://ollama.com/download |
+| **Ollama** (runs **qwen**) | Local AI, free | A | https://ollama.com/download |
+| **Node.js LTS** + **Codex CLI** | Use your ChatGPT plan as the AI | B | https://nodejs.org , then `npm install -g @openai/codex` |
 | **cloudflared** | Free public address for the LINE webhook | A, B | https://github.com/cloudflare/cloudflared/releases/latest (`cloudflared-windows-amd64.msi`) |
+| OpenAI API key (optional) | Pay-per-use cloud AI, only if you prefer it to A and B | optional | https://platform.openai.com/api-keys |
 | **Android command-line tools** | Build the emulator | C | https://developer.android.com/studio#command-line-tools-only (Windows zip) |
 | **JDK 17** (Temurin, zip) | Needed by the Android tools | C | https://adoptium.net/temurin/releases/?version=17 (Windows, x64, JDK, .zip) |
 | **ADBKeyboard.apk** | Types Thai and Chinese into LINE | C | https://github.com/senzhk/ADBKeyBoard/releases |
@@ -54,13 +54,30 @@ The app creates, next to the exe:
 | **Playground** | Ask as a customer, see the answer, teach the bot |
 | **Logs** | Everything the bot did |
 
-## 4. Set up the brain (choose one)
+## 4. Set up the brain (qwen or ChatGPT login)
 
-### 4a. OpenAI API key (cloud, easiest)
+Pick one in **Brain > Provider**. You can switch later without losing anything.
 
-1. Sign in at https://platform.openai.com , open **Billing** and add a few dollars of credit. (A ChatGPT subscription does not include API credit.)
-2. Open https://platform.openai.com/api-keys , **Create new secret key**, copy it now. It is shown only once.
-3. In the panel: **Brain**, Provider **OpenAI - GPT (API key)**, paste the key, keep the default model `gpt-4.1-mini` (cheap and good enough), **Save**.
+| | **qwen** (Ollama) | **ChatGPT login** (Codex) |
+|---|---|---|
+| Cost | Free | Counts against your ChatGPT plan limits |
+| Needs | A strong PC, about 5 GB download | Node.js, Codex CLI, a plan that includes Codex |
+| Speed | Depends on your PC, slow without a GPU | Depends on the service |
+| Privacy | Messages stay on this PC | Messages go to OpenAI |
+
+On LINE OA the free reply must go out within about one minute. If your brain is slower than that, turn on **Send late replies as push** (section 7).
+
+### 4a. qwen with Ollama (local, free)
+
+1. Install from https://ollama.com/download (run `OllamaSetup.exe`). Ollama starts by itself in the tray.
+2. Open **Windows PowerShell** and download the model (about 5 GB):
+   ```
+   ollama pull qwen3:8b
+   ```
+3. Check it works: `ollama run qwen3:8b "hello"`, then type `/bye` to leave.
+4. In the panel: **Brain**, Provider **Local - Ollama (Qwen)**. Ollama normally listens on `http://127.0.0.1:11434`. Put that in the **Ollama URL** field, because the field may show a different default. Model: `qwen3:8b`. **Save**.
+
+A smaller PC can use a smaller qwen (for example `qwen3:4b`). Pull it the same way and type its name in the Model field.
 
 ### 4b. ChatGPT login through Codex CLI (uses your ChatGPT plan, no API key)
 
@@ -71,13 +88,18 @@ The app creates, next to the exe:
    codex login
    ```
    Choose **Sign in with ChatGPT** and finish in the browser. Your plan must include Codex.
-3. In the panel: **Brain**, Provider **ChatGPT login (Codex CLI)**. It shows whether `codex` was found and whether you are logged in. The app never reads your token. Each run is locked down (empty folder, read-only, tools off).
+3. In the panel: **Brain**, Provider **ChatGPT login (Codex CLI)**. It shows whether `codex` was found and whether you are logged in. If it says not found, close and reopen the app, or type the full path in **Codex CLI path**.
+4. **Save**, then test in Playground.
 
-### 4c. Ollama (local, free)
+The app never reads your token. Codex is a coding agent, so every run is locked down: empty folder, read-only, tools off, and replies that look like paths or secrets are blocked. Customer messages are untrusted, so keep an eye on Logs. On LINE OA, unknown people reach this brain only if you switch on **ChatGPT login for everyone**; otherwise only contacts you allow do.
 
-1. Install from https://ollama.com/download (run `OllamaSetup.exe`).
-2. In PowerShell: `ollama pull qwen3:8b` (about 5 GB). It is slow without a GPU.
-3. In the panel: **Brain**, Provider **Local - Ollama (Qwen)**. Ollama normally listens on `http://127.0.0.1:11434`. Put that in the URL field, because the field may show a different default. Model: `qwen3:8b`. **Save**.
+### 4c. Other: OpenAI API key (optional, pay per use)
+
+Only if you prefer it to the two above. A ChatGPT subscription does not include API credit.
+
+1. Sign in at https://platform.openai.com , open **Billing** and add a few dollars of credit.
+2. Open https://platform.openai.com/api-keys , **Create new secret key**, copy it now. It is shown only once.
+3. In the panel: **Brain**, Provider **OpenAI - GPT (API key)**, paste the key, keep the model `gpt-4.1-mini`, **Save**.
 
 ### 4d. Persona and rules (do this for every brain)
 
