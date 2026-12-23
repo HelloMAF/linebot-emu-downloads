@@ -7,6 +7,10 @@ Windows app that answers chats for you. It runs as a single `.exe` with a contro
 
 The brain can be a local Ollama model, an OpenAI API key, or the ChatGPT login of the Codex CLI already on your PC.
 
+## Manual
+
+Step by step, from what to download to every setting: [English](MANUAL.md) | [ไทย](MANUAL.th.md) | [中文](MANUAL.zh.md)
+
 ## Download
 
 Get the latest `linebot-emu-personal-<version>.exe` from [Releases](../../releases/latest). Only the newest version is listed. Installed copies update themselves: every update is signed, checked, and rolled back automatically if it does not start.
